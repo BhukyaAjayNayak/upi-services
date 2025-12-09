@@ -1,0 +1,15 @@
+com\upi\user\exception\ValidationExceptionMapper.class
+com\upi\user\resource\UserResource.class
+com\upi\user\service\UserService.class
+application.properties
+com\upi\user\dto\UserUpdateRequest.class
+com\upi\user\dto\UserResponse.class
+com\upi\user\exception\UserAlreadyExistsException.class
+com\upi\user\repository\UserRepository.class
+com\upi\user\entity\User.class
+META-INF\panache-archive.marker
+com\upi\user\dto\UserLoginRequest.class
+com\upi\user\dto\UserRegistrationRequest.class
+com\upi\user\exception\UserNotFoundExceptionMapper.class
+com\upi\user\exception\UserNotFoundException.class
+com\upi\user\exception\UserAlreadyExistsExceptionMapper.class

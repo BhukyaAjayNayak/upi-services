@@ -1,91 +1,28 @@
 package com.upi.transaction.repository;
 
 import com.upi.transaction.entity.Transaction;
-import com.upi.transaction.enums.TransactionStatus;
-import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.data.jpa.repository.Query;
-import org.springframework.data.repository.query.Param;
-import org.springframework.stereotype.Repository;
+import io.quarkus.hibernate.orm.panache.PanacheRepository;
+import jakarta.enterprise.context.ApplicationScoped;
 
-import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
-@Repository
-public interface TransactionRepository extends JpaRepository<Transaction, Long> {
+@ApplicationScoped
+public class TransactionRepository implements PanacheRepository<Transaction> {
     
-    /**
-     * Find transaction by transaction reference
-     */
-    Optional<Transaction> findByTransactionRef(String transactionRef);
+    public List<Transaction> findBySenderUpiId(String senderUpiId) {
+        return list("senderUpiId", senderUpiId);
+    }
     
-    /**
-     * Check if transaction reference exists
-     */
-    boolean existsByTransactionRef(String transactionRef);
+    public List<Transaction> findByReceiverUpiId(String receiverUpiId) {
+        return list("receiverUpiId", receiverUpiId);
+    }
     
-    /**
-     * Find all transactions for a user (both sent and received)
-     */
-    @Query("SELECT t FROM Transaction t WHERE t.senderUpiId = :upiId OR t.receiverUpiId = :upiId ORDER BY t.createdAt DESC")
-    List<Transaction> findAllTransactionsByUpiId(@Param("upiId") String upiId);
+    public Optional<Transaction> findByTransactionRef(String transactionRef) {
+        return find("transactionRef", transactionRef).firstResultOptional();
+    }
     
-    /**
-     * Find transactions sent by a user
-     */
-    List<Transaction> findBySenderUpiIdOrderByCreatedAtDesc(String senderUpiId);
-    
-    /**
-     * Find transactions received by a user
-     */
-    List<Transaction> findByReceiverUpiIdOrderByCreatedAtDesc(String receiverUpiId);
-    
-    /**
-     * Find transactions by status
-     */
-    List<Transaction> findByStatusOrderByCreatedAtDesc(TransactionStatus status);
-    
-    /**
-     * Find transactions for a user within date range
-     */
-    @Query("SELECT t FROM Transaction t WHERE (t.senderUpiId = :upiId OR t.receiverUpiId = :upiId) " +
-           "AND t.createdAt BETWEEN :startDate AND :endDate ORDER BY t.createdAt DESC")
-    List<Transaction> findTransactionsByUpiIdAndDateRange(
-            @Param("upiId") String upiId,
-            @Param("startDate") LocalDateTime startDate,
-            @Param("endDate") LocalDateTime endDate);
-    
-    /**
-     * Find transactions for a user by status
-     */
-    @Query("SELECT t FROM Transaction t WHERE (t.senderUpiId = :upiId OR t.receiverUpiId = :upiId) " +
-           "AND t.status = :status ORDER BY t.createdAt DESC")
-    List<Transaction> findTransactionsByUpiIdAndStatus(
-            @Param("upiId") String upiId,
-            @Param("status") TransactionStatus status);
-    
-    /**
-     * Find transactions for a user by status and date range
-     */
-    @Query("SELECT t FROM Transaction t WHERE (t.senderUpiId = :upiId OR t.receiverUpiId = :upiId) " +
-           "AND t.status = :status AND t.createdAt BETWEEN :startDate AND :endDate ORDER BY t.createdAt DESC")
-    List<Transaction> findTransactionsByUpiIdStatusAndDateRange(
-            @Param("upiId") String upiId,
-            @Param("status") TransactionStatus status,
-            @Param("startDate") LocalDateTime startDate,
-            @Param("endDate") LocalDateTime endDate);
-    
-    /**
-     * Count successful transactions for a user
-     */
-    @Query("SELECT COUNT(t) FROM Transaction t WHERE (t.senderUpiId = :upiId OR t.receiverUpiId = :upiId) " +
-           "AND t.status = 'SUCCESS'")
-    Long countSuccessfulTransactionsByUpiId(@Param("upiId") String upiId);
-    
-    /**
-     * Find recent transactions (last N transactions)
-     */
-    @Query("SELECT t FROM Transaction t WHERE (t.senderUpiId = :upiId OR t.receiverUpiId = :upiId) " +
-           "ORDER BY t.createdAt DESC LIMIT :limit")
-    List<Transaction> findRecentTransactionsByUpiId(@Param("upiId") String upiId, @Param("limit") int limit);
+    public List<Transaction> findByUpiId(String upiId) {
+        return list("senderUpiId = ?1 or receiverUpiId = ?1", upiId);
+    }
 }
